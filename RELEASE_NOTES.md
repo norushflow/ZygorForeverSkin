@@ -1,3 +1,7 @@
+## v0.1.4
+
+- Use Barlow Semi Condensed from NoRushFlow as the font.
+
 ## v0.1.3
 
 - Support Retail and Forever in one addon and one installation ZIP.
