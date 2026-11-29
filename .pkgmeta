@@ -4,6 +4,7 @@ manual-changelog:
   markup-type: markdown
 ignore:
   - branding
+  - CLAUDE.md
   - RELEASE_NOTES.md
   - tests
   - tools

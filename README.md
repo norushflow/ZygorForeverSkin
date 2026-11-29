@@ -35,14 +35,3 @@ Zygor Forever Skin is an independent, unofficial skin for Zygor Guide Viewer. Zy
 With LuaJIT, ZIP tools, and both Zygor client versions installed, run `./tools/check-local.sh` to check the TOC, Lua syntax, and all four built-in Zygor styles in both clients. The tests simulate loading, reload, guide windows created on demand, combat deferral, protected frames, and a missing Zygor installation.
 
 Run `./tools/build.sh` to check and build the installable ZIP. For a local client test, run `./tools/spieltest.sh ZygorForeverSkin-Retail` or `./tools/spieltest.sh ZygorForeverSkin-Forever` from the parent WoW addon project in the Fedora terminal. WoW can stay open. Once installation succeeds, enter `/reload` in WoW chat and check the skin.
-
-## Release
-
-Publish only on an explicit request; failed checks block publication. Reuse a confirmed client test of the same code.
-
-1. Check the remote; update the TOC version and `RELEASE_NOTES.md`.
-2. Run `./tools/build.sh` once with the installed Zygor reference; it includes the full check. Commit/push the changes and publish the matching GitHub tag/release with that ZIP. Confirm the commit and ZIP once.
-3. CurseForge: check webhook-created files, including pending files. `.pkgmeta` uses `RELEASE_NOTES.md` as the changelog. Upload manually only if the version is absent and no upload is running. Report pending moderation without waiting.
-4. Wago: check the project and that the version is absent, then run `wago-release.yml` once with `tag=<tag>`, `dry_run=false`, `confirm_new=<tag>`. Report GitHub, CurseForge and Wago separately.
-
-Wago requires secret `WAGO_API_TOKEN` and variable `WAGO_PROJECT_ID` matching the TOC. Dry run remains the default; an unchanged, verified setup needs no extra dry run. For an uncertain upload, check the platform first; use `recover_status_id` only if the version is confirmed absent. Never retry blindly or expose secrets.

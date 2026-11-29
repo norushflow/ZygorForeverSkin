@@ -1,6 +1,13 @@
-name: GitHub release
+name: Release
 
-on: workflow_dispatch
+# A tag push publishes to CurseForge, Wago and GitHub. The tag name sets the channel:
+#   v1.2.0          release (Wago: stable)
+#   v1.2.0-beta.1   beta    (GitHub: pre-release)
+# "Run workflow" builds and checks the ZIP without uploading anything.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,46 +18,74 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Package and publish GitHub release
+      - name: Install LuaJIT
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq luajit zip unzip
+
+      # The full test needs the installed Zygor viewers; run it locally before tagging.
+      - name: Test
+        run: ./tools/check-local.sh --static
+
+      - name: Check tag, version, notes and secrets
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
+          HAS_CF_KEY: ${{ secrets.CF_API_KEY != '' }}
+          HAS_WAGO_TOKEN: ${{ secrets.WAGO_API_TOKEN != '' }}
         run: |
           set -euo pipefail
           fail() { printf '::error::%s\n' "$*" >&2; exit 1; }
-          addon=ZygorForeverSkin
-          [[ $GITHUB_REPOSITORY == norushflow/$addon ]] || fail "Unexpected repository."
-          toc="$addon.toc"
-          version=$(awk '/^## Version:/ {print $3; exit}' "$toc" | tr -d '\r')
-          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Invalid TOC version."
-          tag=v$version
-          zip="$addon-$version.zip"
-          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref' | grep -q . && fail "$tag exists already."
-          notes=$(mktemp)
-          awk -v v="$version" '/^## /{a=($0=="## v" v); next} a' RELEASE_NOTES.md > "$notes"
-          grep -q '^- ' "$notes" || fail "Release notes for v$version missing."
+          tag=$GITHUB_REF_NAME
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || fail "Use vX.Y.Z or vX.Y.Z-beta.N."
+          version=$(awk '/^## Version:/ {print $3; exit}' ZygorForeverSkin.toc | tr -d '\r')
+          [[ v$version == "$tag" ]] || fail "TOC version $version does not match tag $tag."
+          [[ $(grep -m1 '^## ' RELEASE_NOTES.md | tr -d '\r') == "## v$version" ]] ||
+            fail "The first section of RELEASE_NOTES.md must be '## v$version'."
+          git merge-base --is-ancestor HEAD origin/main || fail "The tagged commit is not on main."
+          [[ $HAS_CF_KEY == true ]] || fail "Secret CF_API_KEY is missing."
+          [[ $HAS_WAGO_TOKEN == true ]] || fail "Secret WAGO_API_TOKEN is missing."
+          # A second upload would create duplicate files on CurseForge.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$tag")
+          [[ $code == 404 ]] || fail "Release $tag exists or cannot be checked (HTTP $code). Check CurseForge and Wago before any retry."
+          [[ $GITHUB_RUN_ATTEMPT == 1 ]] ||
+            fail "Do not re-run a release. Check CurseForge, Wago and GitHub for partial uploads first."
 
-          mkdir -p "dist/stage/$addon"
-          mapfile -t runtime < <(awk 'NF && $1 !~ /^#/ {print}' "$toc")
-          cp -- "$toc" "${runtime[@]}" README.md "dist/stage/$addon/"
-          install -D -m 0644 Media/Icon.tga "dist/stage/$addon/Media/Icon.tga"
-          (
-            cd dist/stage
-            export LC_ALL=C TZ=UTC
-            find "$addon" -type f -exec chmod 0644 {} +
-            find "$addon" -type f -exec touch -t 198001010000.00 {} +
-            find "$addon" -type f -print | sort | zip -q -X -9 "../$zip" -@
-          )
-          unzip -tq "dist/$zip"
-          unzip -p "dist/$zip" "$addon/$toc" | cmp -s "$toc" - || fail "TOC in ZIP differs."
-          gh release create "$tag" "dist/$zip" --target "$GITHUB_SHA" \
-            --title "$addon $version" --notes-file "$notes"
-          echo "GitHub: $tag, $zip" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build without upload
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -d -u -r ${{ runner.temp }}/check
+          pandoc: 'false'
+
+      - name: Verify ZIP contents against tools/build.sh
+        run: |
+          set -euo pipefail
+          ./tools/build.sh --static --output-dir "$RUNNER_TEMP/own"
+          unzip -q "$RUNNER_TEMP"/own/*.zip -d "$RUNNER_TEMP/cmp-own"
+          unzip -q "$RUNNER_TEMP"/check/*.zip -d "$RUNNER_TEMP/cmp-packager"
+          diff -r "$RUNNER_TEMP/cmp-own" "$RUNNER_TEMP/cmp-packager"
+
+      - name: Keep the checked ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZygorForeverSkin-release-check
+          path: ${{ runner.temp }}/check/*.zip
+          if-no-files-found: error
+
+      - name: Publish to CurseForge, Wago and GitHub
+        if: github.event_name == 'push'
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: -u -r ${{ runner.temp }}/publish
+          pandoc: 'false'

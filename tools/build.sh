@@ -4,18 +4,20 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 output=../../dist
 wow='/home/norushflow/Games/World of Warcraft'
+check=()
 while (( $# )); do
     case $1 in
         --output-dir) output=${2:?Zielverzeichnis fehlt.}; shift 2 ;;
         --wow-dir) wow=${2:?WoW-Verzeichnis fehlt.}; shift 2 ;;
-        *) echo 'Aufruf: ./tools/build.sh [--output-dir VERZEICHNIS] [--wow-dir VERZEICHNIS]' >&2; exit 2 ;;
+        --static) check=(--static); shift ;;
+        *) echo 'Aufruf: ./tools/build.sh [--output-dir VERZEICHNIS] [--wow-dir VERZEICHNIS] [--static]' >&2; exit 2 ;;
     esac
 done
 
 addon=ZygorForeverSkin
 toc="$addon.toc"
 version=$(awk '/^## Version:/ {print $3; exit}' "$toc")
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Ungültige Version in der TOC.' >&2; exit 1; }
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || { echo 'Ungültige Version in der TOC.' >&2; exit 1; }
 [[ $(grep -c '^## Version:' "$toc") == 1 ]] || { echo 'Doppelte Version in der TOC.' >&2; exit 1; }
 awk -v version="$version" '
     /^## / { active = ($0 == "## v" version); if (active) sections++; next }
@@ -26,7 +28,7 @@ output=$(realpath -m -- "$output")
 out="$output/$addon-$version.zip"
 [[ ! -e $out && ! -L $out ]] || { printf 'ZIP existiert bereits: %s\n' "$out" >&2; exit 1; }
 
-./tools/check-local.sh "$wow"
+./tools/check-local.sh "${check[@]}" "$wow"
 mkdir -p -- "$output"
 stage=$(mktemp -d -- "$output/.zygor-skin.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
