@@ -13,7 +13,7 @@ grep -Fxq '## X-Wago-ID: j6jAexNR' "$toc"
 [[ $(grep -Ec '^## (X-Curse-Project-ID|X-Wago-ID):' "$toc") == 2 ]] ||
     { echo 'Doppelte Projekt-Metadaten in der TOC.' >&2; exit 1; }
 awk -v addon='ZygorForeverSkin' -v notes='RELEASE_NOTES.md' \
-    -v required='AGENTS.md RELEASE_NOTES.md tests tools TEMP dist Media/Expressway.ttf Media/MORPHEUS.TTF' '
+    -v required='AGENTS.md RELEASE_NOTES.md branding tests tools TEMP dist Media/Expressway.ttf Media/MORPHEUS.TTF' '
     BEGIN { split(required, paths); for (i in paths) allowed[paths[i]]=1 }
     /^package-as:/ { if (NF != 2 || $2 != addon) exit 1; names++; next }
     /^manual-changelog:[[:space:]]*$/ { manual++; next }
