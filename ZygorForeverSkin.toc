@@ -1,10 +1,10 @@
-## Interface: 120105, 16001
+## Interface: 120105, 120107, 16001
 ## Title: Zygor Skin
 ## IconTexture: Interface\AddOns\ZygorForeverSkin\Media\Icon.tga
 ## Notes: A warm, subdued visual theme for the Zygor guide viewer on WoW Retail and Forever.
 ## Notes-deDE: Dunkles, bronzefarbenes Design für den Zygor-Guideviewer in WoW Retail and Forever.
 ## Author: norushflow
-## Version: 0.1.4
+## Version: 0.1.5
 ## X-Curse-Project-ID: 1804033
 ## X-Wago-ID: j6jAexNR
 ## OptionalDeps: ZygorGuidesViewer, ZygorGuidesViewerForever, ZygorRetailSkin

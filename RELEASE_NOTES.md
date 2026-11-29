@@ -1,3 +1,7 @@
+## v0.1.5
+
+- Added Retail interface 12.1.7 (120107) alongside 12.1.5.
+
 ## v0.1.4
 
 - Use Barlow Semi Condensed from NoRushFlow as the font.

@@ -5,7 +5,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 wow=${1:-/home/norushflow/Games/World of Warcraft}
 toc=ZygorForeverSkin.toc
 command -v luajit >/dev/null || { echo 'LuaJIT fehlt.' >&2; exit 1; }
-grep -Fxq '## Interface: 120105, 16001' "$toc"
+grep -Fxq '## Interface: 120105, 120107, 16001' "$toc"
 [[ $(grep -c '^## Interface:' "$toc") == 1 ]]
 grep -Fxq '## OptionalDeps: ZygorGuidesViewer, ZygorGuidesViewerForever, ZygorRetailSkin' "$toc"
 grep -Fxq '## X-Curse-Project-ID: 1804033' "$toc"
@@ -52,7 +52,7 @@ for client in retail forever; do
     zygortoc="$zyg/$zygor.toc"
     [[ -f $zygortoc ]] || { printf 'Zygor-Referenz fehlt: %s\n' "$zygortoc" >&2; exit 1; }
     installed_interface=$(awk '/^## Interface:/ {sub(/\r$/, ""); print $3; exit}' "$zygortoc")
-    [[ $installed_interface == "$interface" ]] || { echo "Interface passt nicht: $client" >&2; exit 1; }
+    [[ $installed_interface == "$interface" || ( $client == retail && $installed_interface == 120107 ) ]] || { echo "Interface passt nicht: $client" >&2; exit 1; }
     luajit tests/test_skin.lua "$zyg" "$client"
 done
 printf 'ZygorForeverSkin OK (Retail + Forever, %s Laufzeitdateien)\n' "${#runtime[@]}"
