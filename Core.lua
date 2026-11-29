@@ -26,8 +26,7 @@ local function findFont()
 
     local probe = CreateFont(addonName .. "FontProbe")
     for _, candidate in ipairs({
-        "Interface\\AddOns\\" .. buddy .. "\\Media\\Expressway.ttf",
-        "Interface\\AddOns\\" .. buddyUI .. "\\Media\\Expressway.ttf",
+        "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\BarlowSemiCondensed-SemiBold.ttf",
         "Fonts\\FRIZQT__.TTF",
     }) do
         -- Font objects may return nil on success. Missing files can raise.

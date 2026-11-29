@@ -5,7 +5,7 @@ local target = retail and "ZygorGuidesViewer" or "ZygorGuidesViewerForever"
 local skinName = "ZygorForeverSkin"
 local installed = assert(arg[1], "Zygor installation path required")
 local locale, combat = "deDE", false
-local expressway = "Interface\\AddOns\\" .. (retail and "AzerothBuddy" or "Foreverbuddy") .. "\\Media\\Expressway.ttf"
+local expressway = "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\BarlowSemiCondensed-SemiBold.ttf"
 local clientFont = "Fonts\\FRIZQT__.TTF"
 local availableFont = expressway
 local eventFrame
