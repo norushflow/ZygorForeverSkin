@@ -209,6 +209,7 @@ end
 local function loadSkin()
     local ns = {}
     assert(loadfile("Style.lua"))(skinName, ns)
+    assert(loadfile("Theme.lua"))(skinName, ns)
     assert(loadfile("Core.lua"))(skinName, ns)
     return ns, eventFrame
 end

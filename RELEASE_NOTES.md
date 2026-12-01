@@ -1,3 +1,8 @@
+## v0.1.6
+
+- The skin now follows the look of the active interface: NoRushFlow, ElvUI or EllesmereUI. Without one of them the bronze look stays.
+- With a current NoRushFlow it uses the Inter font shipped with NoRushFlow.
+
 ## v0.1.5
 
 - Added Retail interface 12.1.7 (120107) alongside 12.1.5.

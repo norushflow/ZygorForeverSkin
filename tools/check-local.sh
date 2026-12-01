@@ -10,7 +10,7 @@ toc=ZygorForeverSkin.toc
 command -v luajit >/dev/null || { echo 'LuaJIT fehlt.' >&2; exit 1; }
 grep -Fxq '## Interface: 120105, 120107, 16001' "$toc"
 [[ $(grep -c '^## Interface:' "$toc") == 1 ]]
-grep -Fxq '## OptionalDeps: ZygorGuidesViewer, ZygorGuidesViewerForever, ZygorRetailSkin' "$toc"
+grep -Fxq '## OptionalDeps: ZygorGuidesViewer, ZygorGuidesViewerForever, ZygorRetailSkin, NoRushFlow, ElvUI, EllesmereUI' "$toc"
 grep -Fxq '## X-Curse-Project-ID: 1804033' "$toc"
 grep -Fxq '## X-Wago-ID: j6jAexNR' "$toc"
 [[ $(grep -Ec '^## (X-Curse-Project-ID|X-Wago-ID):' "$toc") == 2 ]] ||
@@ -41,7 +41,7 @@ if grep -Ei '^##[[:space:]]*(Dependencies|RequiredDeps|SavedVariables(PerCharact
 fi
 
 mapfile -t runtime < <(awk 'NF && $1 !~ /^#/ {print}' "$toc")
-if [[ ${runtime[*]} != 'Style.lua Core.lua' ]]; then
+if [[ ${runtime[*]} != 'Style.lua Theme.lua Core.lua' ]]; then
     echo 'Unerwartete TOC-Ladereihenfolge.' >&2
     exit 1
 fi

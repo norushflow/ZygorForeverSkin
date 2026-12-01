@@ -25,10 +25,16 @@ local function findFont()
     if locale == "koKR" or locale == "zhCN" or locale == "zhTW" then return end
 
     local probe = CreateFont(addonName .. "FontProbe")
-    for _, candidate in ipairs({
-        "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\BarlowSemiCondensed-SemiBold.ttf",
-        "Fonts\\FRIZQT__.TTF",
-    }) do
+    local themed = ns.themeFont
+    -- false: the active theme wants the client font; nil: the default order.
+    local candidates = {"Fonts\\FRIZQT__.TTF"}
+    if themed ~= false then
+        -- NoRushFlow's Inter; older versions only ship the condensed font, which has no Cyrillic.
+        if locale ~= "ruRU" then table.insert(candidates, 1, "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\BarlowSemiCondensed-SemiBold.ttf") end
+        table.insert(candidates, 1, "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\Inter-SemiBold.ttf")
+    end
+    if themed then table.insert(candidates, 1, themed) end
+    for _, candidate in ipairs(candidates) do
         -- Font objects may return nil on success. Missing files can raise.
         local ok, loaded = pcall(probe.SetFont, probe, candidate, 12, "")
         local path = ok and loaded ~= false and probe:GetFont()
@@ -53,8 +59,9 @@ end
 
 local function decorateHeader(frame, hasBase)
     if not canStyle(frame) or decorated[frame] then return end
+    local base
     if not hasBase then
-        local base = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+        base = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
         base:SetAllPoints(frame)
         base:SetColorTexture(unpack(color.header))
     end
@@ -62,8 +69,8 @@ local function decorateHeader(frame, hasBase)
     stone:SetPoint("TOPLEFT", 1, -1)
     stone:SetPoint("BOTTOMRIGHT", -1, 1)
     stone:SetTexture(ns.rock)
-    stone:SetAlpha(.36)
-    decorated[frame] = true
+    stone:SetAlpha(ns.flat and 0 or .36)
+    decorated[frame] = {base = base, stone = stone}
 end
 
 local buttonTints = {
@@ -209,6 +216,35 @@ local function skinLatestTab(tabs)
     if tab and canStyle(tab.Button) then setFont(tab.Text) end
 end
 
+local function restyle()
+    if zygor.Frame and viewers[zygor.Frame] then skinViewer(zygor.Frame) end
+    if zygor.GuideMenu then skinGuideMenu(zygor.GuideMenu) end
+    if zygor.Tabs then
+        for _, tab in ipairs(zygor.Tabs.Pool) do
+            if canStyle(tab.Button) then setFont(tab.Text) end
+        end
+    end
+end
+
+-- The look of the active UI can change after this add-on loaded (ElvUI and EllesmereUI finish their
+-- setup at login). The shared colour tables change in place; frames styled earlier are styled again.
+function ns.RefreshTheme()
+    if not zygor then return end
+    ns.SetPalette(ns.ResolveTheme())
+    local newFont = findFont()
+    if newFont then
+        font = newFont
+        zygor.Font, zygor.FontBold = font, font
+        skinOptions(zygor)
+    end
+    ns.ApplyNavigationPalette(zygor.Pointer)
+    for _, state in pairs(decorated) do
+        if state.stone then state.stone:SetAlpha(ns.flat and 0 or .36) end
+        if state.base then state.base:SetColorTexture(unpack(color.header)) end
+    end
+    restyle()
+end
+
 local function install()
     local addon = _G.ZGV
     if not addon or addon.name ~= zygorName then return end
@@ -225,6 +261,7 @@ local function install()
     if not starlight then return end
 
     zygor = addon
+    ns.SetPalette(ns.ResolveTheme())
     -- Retain Zygor's style IDs so its saved profiles also work without this addon.
     for _, id in ipairs({"starlight", "starlight-glass", "stealth", "stealth-glass"}) do
         local style = skin:GetStyle(id)
@@ -282,8 +319,12 @@ local function install()
 end
 
 events:RegisterEvent("ADDON_LOADED")
+events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(self, event, name)
-    if event == "ADDON_LOADED" then
+    if event == "PLAYER_LOGIN" then
+        self:UnregisterEvent("PLAYER_LOGIN")
+        if zygor then ns.RefreshTheme() end
+    elseif event == "ADDON_LOADED" then
         if name ~= addonName and name ~= zygorName then return end
         if not zygor then install() end
         if not zygor then return end

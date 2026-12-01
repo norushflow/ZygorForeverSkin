@@ -2,7 +2,7 @@
 
 <p align="center"><img src="branding/icon.png" width="144" height="144" alt="ZygorForeverSkin icon"></p>
 
-Zygor Forever Skin gives the Zygor Guide Viewer on World of Warcraft Retail and Forever a dark bronze theme inspired by ForeverBuddy. The skin uses Zygor's own interface, leaving guide selection, quest progress, navigation, and settings in Zygor's hands.
+Zygor Forever Skin gives the Zygor Guide Viewer on World of Warcraft Retail and Forever a dark bronze theme inspired by ForeverBuddy. The skin uses Zygor's own interface, leaving guide selection, quest progress, navigation, and settings in Zygor's hands. With NoRushFlow, ElvUI or EllesmereUI active, the skin follows that interface's look instead; with a current NoRushFlow it uses the Inter font shipped there.
 
 [Wago](https://addons.wago.io/addons/zygorforeverskin) · [GitHub Releases](https://github.com/norushflow/ZygorForeverSkin/releases)
 
