@@ -3,6 +3,15 @@
 ## IconTexture: Interface\AddOns\ZygorForeverSkin\Media\Icon.tga
 ## Notes: A warm, subdued visual theme for the Zygor guide viewer on WoW Retail and Forever.
 ## Notes-deDE: Dunkles, bronzefarbenes Design für den Zygor-Guideviewer in WoW Retail and Forever.
+## Notes-frFR: Un thème visuel chaleureux et sobre pour le visualiseur de guides Zygor sur WoW Retail et Forever.
+## Notes-esES: Un tema visual cálido y sobrio para el visor de guías de Zygor en WoW Retail y Forever.
+## Notes-esMX: Un tema visual cálido y sobrio para el visor de guías de Zygor en WoW Retail y Forever.
+## Notes-itIT: Un tema visivo caldo e sobrio per il visualizzatore di guide Zygor in WoW Retail e Forever.
+## Notes-ptBR: Um tema visual quente e discreto para o visualizador de guias da Zygor no WoW Retail e Forever.
+## Notes-ruRU: Тёплая сдержанная тема оформления для просмотрщика гайдов Zygor в WoW Retail и Forever.
+## Notes-koKR: WoW Retail 및 Forever의 Zygor 가이드 뷰어를 위한 따뜻하고 차분한 시각 테마.
+## Notes-zhCN: 适用于魔兽世界 Retail 和 Forever 中 Zygor 指南查看器的温暖低调主题。
+## Notes-zhTW: 適用於魔獸世界 Retail 和 Forever 中 Zygor 指南檢視器的溫暖低調主題。
 ## Author: norushflow
 ## Version: 0.1.6
 ## X-Curse-Project-ID: 1804033

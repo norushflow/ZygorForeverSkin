@@ -4,6 +4,20 @@ local zygorName = retail and "ZygorGuidesViewer" or "ZygorGuidesViewerForever"
 local buddy = retail and "AzerothBuddy" or "Foreverbuddy"
 local buddyUI = retail and "AzerothBuddyUI" or "Foreverbuddyui"
 local color = ns.color
+local conflictMessages = {
+    enUS = "Zygor Skin: Please disable ZygorRetailSkin and run /reload.",
+    deDE = "Zygor Skin: Bitte ZygorRetailSkin deaktivieren und /reload ausführen.",
+    esES = "Zygor Skin: desactiva ZygorRetailSkin y ejecuta /reload.",
+    frFR = "Zygor Skin : désactivez ZygorRetailSkin puis exécutez /reload.",
+    itIT = "Zygor Skin: disattiva ZygorRetailSkin ed esegui /reload.",
+    ptBR = "Zygor Skin: desative o ZygorRetailSkin e execute /reload.",
+    ruRU = "Zygor Skin: отключите ZygorRetailSkin и выполните /reload.",
+    koKR = "Zygor Skin: ZygorRetailSkin을 비활성화한 후 /reload를 실행하세요.",
+    zhCN = "Zygor Skin：请禁用 ZygorRetailSkin 并执行 /reload。",
+    zhTW = "Zygor Skin：請停用 ZygorRetailSkin 並執行 /reload。",
+}
+conflictMessages.esMX = conflictMessages.esES
+conflictMessages.enGB = conflictMessages.enUS
 local font
 local zygor
 local events = CreateFrame("Frame")
@@ -251,7 +265,7 @@ local function install()
     if retail and not addon.IsRetail or not retail and not addon.IsForever then return end
     -- Avoid stacking hooks when the former standalone Retail skin is still enabled.
     if retail and C_AddOns and C_AddOns.IsAddOnLoaded("ZygorRetailSkin") then
-        print("Zygor Skin: Bitte ZygorRetailSkin deaktivieren und /reload ausführen.")
+        print(conflictMessages[GetLocale()] or conflictMessages.enUS)
         return
     end
     if not addon.Skins or type(addon.Skins.GetSkin) ~= "function" then return end
