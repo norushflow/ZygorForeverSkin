@@ -1,8 +1,6 @@
 local addonName, ns = ...
 local retail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local zygorName = retail and "ZygorGuidesViewer" or "ZygorGuidesViewerForever"
-local buddy = retail and "AzerothBuddy" or "Foreverbuddy"
-local buddyUI = retail and "AzerothBuddyUI" or "Foreverbuddyui"
 local color = ns.color
 local conflictMessages = {
     enUS = "Zygor Skin: Please disable ZygorRetailSkin and run /reload.",
@@ -34,19 +32,16 @@ local function canStyle(frame)
     return true
 end
 
+local probe
 local function findFont()
     local locale = GetLocale()
     if locale == "koKR" or locale == "zhCN" or locale == "zhTW" then return end
 
-    local probe = CreateFont(addonName .. "FontProbe")
+    probe = probe or CreateFont(addonName .. "FontProbe")
     local themed = ns.themeFont
-    -- false: the active theme wants the client font; nil: the default order.
+    -- false: the active theme wants the client font; nil: NoRushFlow's Inter, then the client font.
     local candidates = {"Fonts\\FRIZQT__.TTF"}
-    if themed ~= false then
-        -- NoRushFlow's Inter; older versions only ship the condensed font, which has no Cyrillic.
-        if locale ~= "ruRU" then table.insert(candidates, 1, "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\BarlowSemiCondensed-SemiBold.ttf") end
-        table.insert(candidates, 1, "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\Inter-SemiBold.ttf")
-    end
+    if themed ~= false then table.insert(candidates, 1, ns.inter) end
     if themed then table.insert(candidates, 1, themed) end
     for _, candidate in ipairs(candidates) do
         -- Font objects may return nil on success. Missing files can raise.
@@ -345,14 +340,7 @@ events:SetScript("OnEvent", function(self, event, name)
         self:UnregisterEvent("ADDON_LOADED")
     else
         self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-        if zygor.Frame then
-            if viewers[zygor.Frame] then skinViewer(zygor.Frame) else observeViewer(zygor.Frame) end
-        end
-        if zygor.GuideMenu then skinGuideMenu(zygor.GuideMenu) end
-        if zygor.Tabs then
-            for _, tab in ipairs(zygor.Tabs.Pool) do
-                if canStyle(tab.Button) then setFont(tab.Text) end
-            end
-        end
+        if zygor.Frame and not viewers[zygor.Frame] then observeViewer(zygor.Frame) end
+        restyle()
     end
 end)

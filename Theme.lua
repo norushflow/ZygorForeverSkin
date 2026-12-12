@@ -8,6 +8,7 @@ local fallback = {}
 for key, value in pairs(color) do fallback[key] = {value[1], value[2], value[3], value[4]} end
 
 local inter = "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\Inter-SemiBold.ttf"
+ns.inter = inter
 local function loaded(name)
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     return isLoaded and isLoaded(name) or false

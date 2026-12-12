@@ -8,7 +8,7 @@ if [[ ${1-} == --static ]]; then static=true; shift; fi
 wow=${1:-/home/norushflow/Games/World of Warcraft}
 toc=ZygorForeverSkin.toc
 command -v luajit >/dev/null || { echo 'LuaJIT fehlt.' >&2; exit 1; }
-grep -Fxq '## Interface: 120105, 120107, 16001' "$toc"
+grep -Fxq '## Interface: 120107, 120200, 16001' "$toc"
 [[ $(grep -c '^## Interface:' "$toc") == 1 ]]
 grep -Fxq '## OptionalDeps: ZygorGuidesViewer, ZygorGuidesViewerForever, ZygorRetailSkin, NoRushFlow, ElvUI, EllesmereUI' "$toc"
 grep -Fxq '## X-Curse-Project-ID: 1804033' "$toc"
@@ -16,7 +16,7 @@ grep -Fxq '## X-Wago-ID: j6jAexNR' "$toc"
 [[ $(grep -Ec '^## (X-Curse-Project-ID|X-Wago-ID):' "$toc") == 2 ]] ||
     { echo 'Doppelte Projekt-Metadaten in der TOC.' >&2; exit 1; }
 awk -v addon='ZygorForeverSkin' -v notes='RELEASE_NOTES.md' \
-    -v required='CLAUDE.md RELEASE_NOTES.md branding tests tools TEMP dist Media/Expressway.ttf Media/MORPHEUS.TTF' '
+    -v required='CLAUDE.md RELEASE_NOTES.md branding tests tools TEMP dist' '
     BEGIN { split(required, paths); for (i in paths) allowed[paths[i]]=1 }
     /^package-as:/ { if (NF != 2 || $2 != addon) exit 1; names++; next }
     /^manual-changelog:[[:space:]]*$/ { manual++; next }
