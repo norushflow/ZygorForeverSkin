@@ -1,3 +1,10 @@
+## v0.1.7
+
+- Retail with NoRushFlow: the viewer uses Fira Sans Condensed and has a gold top line.
+- Theme changes wait until combat ends.
+- The conflict notice and the add-on description are translated into more languages.
+- Added interface 12.2.0; removed unused code and font fallbacks.
+
 ## v0.1.6
 
 - The skin now follows the look of the active interface: NoRushFlow, ElvUI or EllesmereUI. Without one of them the bronze look stays.

@@ -13,7 +13,7 @@
 ## Notes-zhCN: 适用于魔兽世界 Retail 和 Forever 中 Zygor 指南查看器的温暖低调主题。
 ## Notes-zhTW: 適用於魔獸世界 Retail 和 Forever 中 Zygor 指南檢視器的溫暖低調主題。
 ## Author: norushflow
-## Version: 0.1.6
+## Version: 0.1.7
 ## X-Curse-Project-ID: 1804033
 ## X-Wago-ID: j6jAexNR
 ## OptionalDeps: ZygorGuidesViewer, ZygorGuidesViewerForever, ZygorRetailSkin, NoRushFlow, ElvUI, EllesmereUI
