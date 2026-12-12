@@ -9,6 +9,8 @@ for key, value in pairs(color) do fallback[key] = {value[1], value[2], value[3],
 
 local inter = "Interface\\AddOns\\NoRushFlow\\Shared\\Media\\Inter-SemiBold.ttf"
 ns.inter = inter
+-- The fixed Retail UI of NoRushFlow sets its texts in Fira Sans Condensed.
+local fira = "Interface\\AddOns\\NoRushFlow\\Retail\\Media\\FiraSansCondensed-Medium.ttf"
 local function loaded(name)
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     return isLoaded and isLoaded(name) or false
@@ -66,7 +68,7 @@ local function fromNoRushFlow()
         border = c.rim, bronze = c.rimBright or c.rim, gold = c.amber, text = c.ink, muted = c.muted or c.ink,
         disabled = c.disabled or c.muted or c.ink, button = c.surface or c.raised, hover = c.raised or c.surface,
         highlight = withAlpha(c.mint or c.amber, .18), selected = c.raised or c.surface,
-        flat = true, font = inter}
+        flat = true, font = fira, topLine = true}
 end
 
 local function fromElvUI()
@@ -112,6 +114,7 @@ function ns.SetPalette(palette)
     end
     ns.flat = palette and palette.flat or false
     ns.themeFont = palette and palette.font
+    ns.topLine = palette and palette.topLine or false
     return ns.themeFont
 end
 

@@ -22,7 +22,7 @@ local function visual(parent)
         self.writes = self.writes + 1
     end
     for _, method in ipairs({"SetTextColor", "SetVertexColor", "SetColorTexture", "SetTexCoord",
-        "SetAlpha", "SetAllPoints", "SetPoint", "SetTexture"}) do
+        "SetAlpha", "SetAllPoints", "SetPoint", "SetTexture", "SetHeight"}) do
         region[method] = function(self, ...)
             assert(not combat and not (self.parent and (self.parent.protected or self.parent.forbidden)),
                 "changed an inaccessible region")
@@ -265,7 +265,8 @@ end
 assert(zygor.Pointer.ArrowSkins.Starlight.options.bg == ns.color.gold[2])
 assert(zygor.Pointer.Icons.mapmarker.tex.r == ns.color.gold[1])
 assert(skin:CreateFrame() == viewer)
-assert(viewer.nativeApplied == 1 and #viewer.Controls.TitleBar.textures == 2)
+assert(viewer.nativeApplied == 1 and #viewer.Controls.TitleBar.textures == 3)
+assert(viewer.Controls.TitleBar.textures[3].SetAlphaArgs[1] == 0, "gold line belongs to NoRushFlow only")
 viewer:AlignFrame()
 assert(viewer.nativeAligned and viewer.Border.Back.TopLeftCorner.SetVertexColorArgs[1] == ns.color.border[1])
 assert(viewer.Controls.NextButton:GetNormalTexture().writes == 0)
@@ -275,7 +276,7 @@ assert(viewer.Controls.ProgressBar.value == 35 and viewer.Controls.ProgressBar.T
 local path, size, flags = viewer.Controls.StepNum.Step:GetFont()
 assert(path == expressway and size == 12 and flags == "OUTLINE")
 viewer:ApplySkin()
-assert(viewer.nativeApplied == 2 and #viewer.Controls.TitleBar.textures == 2)
+assert(viewer.nativeApplied == 2 and #viewer.Controls.TitleBar.textures == 3)
 assert(zygor.Tabs:CreateTab().Text:GetFont() == expressway)
 
 createMenu()
@@ -289,7 +290,7 @@ assert(main.Header.Tabs.Home.text.SetTextColorArgs[2] == ns.color.gold[2])
 assert(menu.FeaturedTooltip.Text:GetFont() == expressway)
 menu.FeaturedTooltip.forbidden = true
 menu:ApplySkin()
-assert(#main.Header.textures == 1)
+assert(#main.Header.textures == 2)
 
 combat = true
 viewer:ApplySkin()
@@ -312,6 +313,24 @@ ZGV = createZygor()
 local _, localEvents = loadSkin()
 localEvents:Fire("ADDON_LOADED", skinName)
 assert(ZGV.Font == "OpenSans.ttf")
+
+-- With NoRushFlow's fixed Retail UI the viewer takes its gold, its Fira font and the top line.
+if retail then
+    locale, availableFont = "deDE", "Interface\\AddOns\\NoRushFlow\\Retail\\Media\\FiraSansCondensed-Medium.ttf"
+    local gold, dark = {1, .7, 0, 1}, {.04, .04, .046, .97}
+    C_AddOns = {IsAddOnLoaded=function(name) return name == "NoRushFlow" end}
+    function NoRushFlow_GetDesign()
+        return "gold", {night=dark, inset=dark, rim=dark, amber=gold, ink=gold, surface=dark, raised=dark}
+    end
+    ZGV, skin, viewer = createZygor()
+    local themed, themedEvents = loadSkin()
+    themedEvents:Fire("ADDON_LOADED", skinName)
+    skin:CreateFrame()
+    local line = viewer.Controls.TitleBar.textures[3]
+    assert(ZGV.Font == availableFont and themed.color.gold[2] == .7)
+    assert(line.SetAlphaArgs[1] == 1 and line.SetColorTextureArgs[2] == .7)
+    C_AddOns, NoRushFlow_GetDesign = nil, nil
+end
 
 -- Starting Zygor without the skin leaves its built-in style ID and assets valid.
 ZGV, skin = createZygor()

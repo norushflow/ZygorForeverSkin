@@ -18,6 +18,7 @@ conflictMessages.esMX = conflictMessages.esES
 conflictMessages.enGB = conflictMessages.enUS
 local font
 local zygor
+local themePending
 local events = CreateFrame("Frame")
 local decorated = setmetatable({}, {__mode = "k"})
 local viewers = setmetatable({}, {__mode = "k"})
@@ -79,7 +80,14 @@ local function decorateHeader(frame, hasBase)
     stone:SetPoint("BOTTOMRIGHT", -1, 1)
     stone:SetTexture(ns.rock)
     stone:SetAlpha(ns.flat and 0 or .36)
-    decorated[frame] = {base = base, stone = stone}
+    -- NoRushFlow windows carry a thin gold line along their top edge.
+    local line = frame:CreateTexture(nil, "ARTWORK")
+    line:SetPoint("TOPLEFT", 1, -1)
+    line:SetPoint("TOPRIGHT", -1, -1)
+    line:SetHeight(2)
+    line:SetColorTexture(unpack(color.gold))
+    line:SetAlpha(ns.topLine and 1 or 0)
+    decorated[frame] = {base = base, stone = stone, line = line}
 end
 
 local buttonTints = {
@@ -239,6 +247,13 @@ end
 -- setup at login). The shared colour tables change in place; frames styled earlier are styled again.
 function ns.RefreshTheme()
     if not zygor then return end
+    -- A relog or theme change in combat waits until combat ends.
+    if InCombatLockdown() then
+        themePending = true
+        events:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+    themePending = false
     ns.SetPalette(ns.ResolveTheme())
     local newFont = findFont()
     if newFont then
@@ -247,9 +262,13 @@ function ns.RefreshTheme()
         skinOptions(zygor)
     end
     ns.ApplyNavigationPalette(zygor.Pointer)
-    for _, state in pairs(decorated) do
-        if state.stone then state.stone:SetAlpha(ns.flat and 0 or .36) end
-        if state.base then state.base:SetColorTexture(unpack(color.header)) end
+    for frame, state in pairs(decorated) do
+        if canStyle(frame) then
+            if state.stone then state.stone:SetAlpha(ns.flat and 0 or .36) end
+            if state.base then state.base:SetColorTexture(unpack(color.header)) end
+            state.line:SetColorTexture(unpack(color.gold))
+            state.line:SetAlpha(ns.topLine and 1 or 0)
+        end
     end
     restyle()
 end
@@ -341,6 +360,6 @@ events:SetScript("OnEvent", function(self, event, name)
     else
         self:UnregisterEvent("PLAYER_REGEN_ENABLED")
         if zygor.Frame and not viewers[zygor.Frame] then observeViewer(zygor.Frame) end
-        restyle()
+        if themePending then ns.RefreshTheme() else restyle() end
     end
 end)
