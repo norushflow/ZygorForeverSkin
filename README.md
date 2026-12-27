@@ -1,6 +1,10 @@
 # Zygor Skin (Retail & Forever)
 
-<p align="center"><img src="branding/icon.png" width="144" height="144" alt="ZygorForeverSkin icon"></p>
+![A Chapter Closes. Zygor Forever Skin. The next chapter: NoRushFlow.](https://media.forgecdn.net/attachments/description/1804033/description_3d475942-d3ee-4a14-b54c-38ac6da5aed0.jpg)
+
+## A Chapter Closes.
+
+**January 2027 announcement:** Zygor Forever Skin is planned to conclude as a standalone add-on when the next chapter of [NoRushFlow](https://github.com/norushflow/NoRushFlow) is ready and tested. NoRushFlow 2.0 will start fresh: **there will be no import or migration of settings from older add-ons.** Existing Zygor Forever Skin downloads remain available for now. This is an advance announcement, not a release or removal. Zygor Guide Viewer itself is separate and is not included.
 
 Zygor Forever Skin gives the Zygor Guide Viewer on World of Warcraft Retail and Forever a dark bronze theme inspired by ForeverBuddy. The skin uses Zygor's own interface, leaving guide selection, quest progress, navigation, and settings in Zygor's hands. With NoRushFlow, ElvUI or EllesmereUI active, the skin follows that interface's look instead; with a current NoRushFlow it uses the Inter font shipped there.
 
