@@ -12,7 +12,7 @@ The planned retirement requires a tested, released NoRushFlow 2.0 and a separate
 
 ## A Chapter Closes.
 
-**January 2027 announcement:** Zygor Forever Skin is planned to conclude as a standalone add-on when the next chapter of [NoRushFlow](https://github.com/norushflow/NoRushFlow) is ready and tested. NoRushFlow 2.0 will start fresh: **there will be no import or migration of settings from older add-ons.** Existing Zygor Forever Skin downloads remain available for now. This is an advance announcement, not a release or removal. Zygor Guide Viewer itself is separate and is not included.
+**January 2027 announcement:** Zygor Forever Skin is planned to conclude as a standalone add-on when the next chapter of [NoRushFlow](https://github.com/norushflow/NoRushFlow-Addon) is ready and tested. NoRushFlow 2.0 will start fresh: **there will be no import or migration of settings from older add-ons.** Existing Zygor Forever Skin downloads remain available for now. This is an advance announcement, not a release or removal. Zygor Guide Viewer itself is separate and is not included.
 
 ![A Chapter Closes. Zygor Forever Skin. The next chapter: NoRushFlow.](https://media.forgecdn.net/attachments/description/1804033/description_3d475942-d3ee-4a14-b54c-38ac6da5aed0.jpg)
 
